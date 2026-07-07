@@ -91,7 +91,7 @@ A minimal full-stack social media web app built with **Node.js**, **Express**, *
 
 ```bash
 git clone https://github.com/kashifhm333/postify.git
-cd <repo-name>
+cd postify
 npm install
 ```
 
