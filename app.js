@@ -6,7 +6,8 @@ const postModel = require("./models/post")
 const jwt = require("jsonwebtoken")
 const bcrypt = require('bcrypt');
 const app = express();
-
+const multer = require('multer');
+const crypto = require('crypto');
 
 app.use(express.static(path.join(__dirname, 'public')))
 app.use(express.json())
@@ -18,6 +19,23 @@ app.use(cookieParser());
 app.get("/",(req,res)=>{
     res.render("index")
 })
+
+            // uploaddd
+const storage = multer.diskStorage({
+  destination: function (req, file, cb) {
+    cb(null, './public/images/uploads') // Use relative path
+  },
+  filename: function (req, file, cb) {
+    crypto.randomBytes(16, (err, bytes) => {
+      const fn = bytes.toString('hex') + path.extname(file.originalname);
+      cb(null, fn);
+    })
+  }
+})
+const upload = multer({ storage: storage })
+
+
+
 
                 // Register
 app.post("/register",async (req, res)=>{
@@ -154,6 +172,22 @@ res.redirect("/profile")
 
 
 
+        // upload route
+
+app.get("/file_route",isLoggedIn, async(req,res)=>{
+    res.render("file")
+})
+
+
+app.post("/upload_file", isLoggedIn, upload.single("image"), async(req, res) => {
+    // Redirect back to profile after the file is saved
+    console.log("File uploaded:", req.file);
+    res.redirect("/profile");
+});
+
+
+
+
 
 
             // Logout route
@@ -162,4 +196,7 @@ app.get("/logout",(req,res)=>{
     res.redirect("/login")
 })
 
-app.listen(3000);
+const PORT = process.env.PORT || 3000;
+app.listen(PORT, () => {
+    console.log(`Server running on port ${PORT}`);
+});
